@@ -1,0 +1,28 @@
+name: iOS Build & Unit Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 15
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer || xcodebuild -version
+
+      - name: Run static project integrity check
+        run: bash scripts/check_project.sh
+
+      - name: Build & Run ProAutoCamTests on iOS Simulator
+        run: |
+          xcodebuild test \
+            -project ProAutoCam.xcodeproj \
+            -scheme ProAutoCam \
+            -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
+            CODE_SIGNING_ALLOWED=NO
